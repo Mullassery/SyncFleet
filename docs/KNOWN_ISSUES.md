@@ -155,6 +155,25 @@ These are explicitly NOT in MVP scope:
 | SEC-002 | Info | Audit | No tamper-evident audit log | Deferred |
 | SEC-003 | Low | Config | Config file may contain sensitive paths | Documented |
 | SEC-004 | Medium | Enrollment | Token delivery channel not enforced | Documented |
+| SEC-005 | Medium | Storage | RUSTSEC-2026-0459 in `libsqlite3-sys` 0.30.1 (bundled SQLite) | Open: needs sqlx 0.9 |
+| SEC-006 | Info | Dependencies | RUSTSEC-2023-0071 (`rsa` 0.9.10) reported by `cargo audit`, but the crate is not compiled | Open: lockfile only |
+
+### Open dependency advisories (`cargo audit`)
+
+The sqlx 0.8.6 / dalek 3.x upgrade fixed the other nine advisories:
+RUSTSEC-2024-0363, 2026-0346, 2026-0349, 2026-0098, 2026-0099, 2026-0104,
+2026-0381, 2026-0382 and 2026-0620. Two remain:
+
+- **SEC-005: RUSTSEC-2026-0459, `libsqlite3-sys` 0.30.1.**
+  - The fix needs `libsqlite3-sys` ≥ 0.39.
+  - Every sqlx 0.8.x release pins `libsqlite3-sys ^0.30.1`; only sqlx ≥ 0.9.1 allows 0.39/0.40.
+  - Resolution: upgrade sqlx to 0.9 (a separate migration).
+- **SEC-006: RUSTSEC-2023-0071, `rsa` 0.9.10 (Marvin timing side-channel).**
+  - Not built into SyncFleet: sqlx is compiled without the MySQL driver, and `cargo tree -i rsa --target all -e all` is empty.
+  - It appears in `Cargo.lock` only because cargo locks the optional `sqlx-mysql` dependency of `sqlx-macros-core` (rust-lang/cargo#10801).
+  - No upstream fix for `rsa` exists. It drops out of the lockfile with sqlx 0.9 or a cargo fix.
+
+Until both are resolved, the CI `cargo audit` job reports these two IDs.
 
 ---
 
