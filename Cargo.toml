@@ -33,12 +33,12 @@ anyhow = "1.0"
 thiserror = "1.0"
 
 # Cryptography
-ed25519-dalek = { version = "2", features = ["pkcs8"] }
+ed25519-dalek = { version = "3", features = ["pkcs8"] }
 rand = { version = "0.8", features = ["std"] }
 sha2 = "0.10"
 pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
 aes-gcm = "0.10"
-x25519-dalek = { version = "2", features = ["static_secrets", "getrandom", "zeroize"] }
+x25519-dalek = { version = "3", features = ["static_secrets", "zeroize"] }
 
 # TLS
 rustls = { version = "0.23", default-features = false, features = ["logging", "std", "ring"] }
@@ -63,7 +63,7 @@ metrics-exporter-prometheus = "0.13"
 mdns-sd = { version = "0.11", optional = true }
 
 # SQLite
-sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "sqlite", "chrono", "uuid", "migrate"] }
+sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio", "sqlite", "chrono", "uuid", "migrate", "macros"] }
 
 # Serialization
 bincode = "1.3"
