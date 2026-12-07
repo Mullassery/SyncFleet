@@ -173,7 +173,7 @@ RUSTSEC-2024-0363, 2026-0346, 2026-0349, 2026-0098, 2026-0099, 2026-0104,
   - It appears in `Cargo.lock` only because cargo locks the optional `sqlx-mysql` dependency of `sqlx-macros-core` (rust-lang/cargo#10801).
   - No upstream fix for `rsa` exists. It drops out of the lockfile with sqlx 0.9 or a cargo fix.
 
-Until both are resolved, the CI `cargo audit` job reports these two IDs.
+Run locally, `cargo audit` lists these two IDs until both are resolved.
 
 ---
 
