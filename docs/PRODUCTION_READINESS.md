@@ -1,6 +1,6 @@
 # Production Readiness Assessment: SyncFleet
 
-**Repository:** /Users/georgimullassery/Desktop/Projects/SyncFleet
+**Repository:** https://github.com/Mullassery/SyncFleet
 **Assessment Date:** 2026-10-27T06:21:26Z
 **Assessment Type:** Read-only audit (no source code modifications)
 

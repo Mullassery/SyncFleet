@@ -1,7 +1,7 @@
 # Security Vulnerability Audit - SyncFleet
 
 **Audit Date:** 2026-10-27
-**Repository:** /Users/georgimullassery/Desktop/Projects/SyncFleet
+**Repository:** https://github.com/Mullassery/SyncFleet
 **Total Findings:** 1
 
 ## Summary
