@@ -1,6 +1,18 @@
 # SyncFleet
 
-[![PyPI](https://img.shields.io/pypi/v/syncfleet.svg)](https://pypi.org/project/syncfleet/)
+<!-- badges:start -->
+[![PyPI Version](https://img.shields.io/pypi/v/syncfleet?logo=pypi&logoColor=white)](https://pypi.org/project/syncfleet/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/syncfleet?label=downloads%2Fmonth&logo=pypi&logoColor=white)](https://pypistats.org/packages/syncfleet)
+[![Python Versions](https://img.shields.io/badge/python-3.8%2B-blue?logo=python&logoColor=white)](https://pypi.org/project/syncfleet/)
+[![License](https://img.shields.io/github/license/Mullassery/SyncFleet)](https://github.com/Mullassery/SyncFleet/blob/main/LICENSE)
+
+[![CI](https://github.com/Mullassery/SyncFleet/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mullassery/SyncFleet/actions/workflows/ci.yml)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Mullassery/SyncFleet?style=social)](https://github.com/Mullassery/SyncFleet/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Mullassery/SyncFleet?style=social)](https://github.com/Mullassery/SyncFleet/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/Mullassery/SyncFleet)](https://github.com/Mullassery/SyncFleet/commits/main)
+[![Open Issues](https://img.shields.io/github/issues/Mullassery/SyncFleet)](https://github.com/Mullassery/SyncFleet/issues)
+<!-- badges:end -->
 
 A secure, local-first, peer-to-peer edge database synchronization engine.
 
