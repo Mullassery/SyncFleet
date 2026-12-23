@@ -271,6 +271,20 @@ See [ROADMAP.md](docs/ROADMAP.md) for details.
 
 ---
 
+## What is tested
+
+**Well**: automated tests run the real code, including failures, against the real database or service it needs. **Partly**: only some paths are tested, or a local stand-in replaces the outside service. **No**: no automated test runs it. Try anything not marked **Well** with your own setup before you rely on it.
+
+| Area | Tested | How | Not tested |
+|---|---|---|---|
+| Storage, conflicts, order of changes | **Well** | Rust tests with real SQLite files | Very long histories |
+| Certificates, invitations, permissions | **Well** | Rust tests with real TLS 1.3 between two nodes, including changed and expired tokens | An independent security review |
+| Sync between devices | **Partly** | Two nodes on one machine | Many devices, weak networks, days without a connection |
+| Python package | **Partly** | 5 tests | No known gap |
+| Finding devices (mDNS) | **No** | No test | A real network |
+
+Last checked: 2026-12-23.
+
 ## Architecture Overview
 
 ```
