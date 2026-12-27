@@ -1,6 +1,6 @@
 # Project status
 
-**Version:** 0.7.0 (alpha) · **Updated:** 2026-10-19
+**Version:** 0.7.1 (alpha) · **Updated:** 2026-10-19
 
 ## Working today
 
