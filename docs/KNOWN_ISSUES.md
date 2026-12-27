@@ -5,7 +5,7 @@
 ### 0. Networking & Replication Status (Phases 3–4 Implemented)
 - **Status**: Resolved in v0.2.0.
 - **Details**: Mutual-TLS peering (`src/net/mod.rs`), signed single-use enrollment tokens (`src/tls/enrollment.rs`), incremental pull/push replication (`src/replication/mod.rs`), mDNS peer discovery (`src/discovery/mod.rs`), background `sync_loop`, and disk-backed disconnection spooling with priority ring-buffer eviction (`src/storage::spool`) are now implemented.
-- **Remaining**: Automated schema migration, mDNS interface pinning, and daemon stop/restart PID management. Field-level merge (`merge_fields`) now ships as a deterministic LWW-register policy over JSON fields.
+- **Remaining**: Automated schema migration and mDNS interface pinning. (`daemon stop`/`restart` shipped 2026-10-25, Unix only.) Field-level merge (`merge_fields`) now ships as a deterministic LWW-register policy over JSON fields.
 
 ### 1. Single-Writer Only
 - **Issue**: Only one writer per dataset supported
