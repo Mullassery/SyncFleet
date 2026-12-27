@@ -9,7 +9,7 @@ description = "Python wrapper for the SyncFleet peer-to-peer edge database synch
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
-authors = [{ name = "SyncFleet Contributors" }]
+authors = [{ name = "Georgi Mammen Mullassery", email = "mullassery@gmail.com" }]
 keywords = ["sync", "p2p", "edge", "sqlite", "replication", "iot", "cli"]
 classifiers = [
     "Development Status :: 3 - Alpha",

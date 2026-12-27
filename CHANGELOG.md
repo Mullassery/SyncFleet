@@ -55,6 +55,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-27
+
+### Changed
+
+- Package metadata names Georgi Mammen Mullassery as author.
+
+
 ### Added
 - Initial project structure and documentation
 - Architecture, security, consistency, threat model docs
