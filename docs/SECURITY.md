@@ -135,14 +135,14 @@ PeerAuthorization {
 
 ### Certificate Lifecycle
 - Self-signed CA per deployment (or external PKI)
-- Node certificates: 1 year validity
-- Peer certificates: 90 days, auto-renewal
+- Node certificates: 2 years validity
+- No automatic renewal
 - Revocation: CRL or OCSP (future), immediate local reject list
 
 ### Rotation
-- Manual `syncfleet key rotate` command
-- Generates new identity, preserves old for verification
-- Re-enrollment required for peers
+- `syncfleet peer reissue <own-node-id>`, run on the node, makes a new certificate and key
+- The node's identity stays the same; the old pair is kept beside the new one as `*.old`
+- Every peer has to import the new certificate, which replaces the old one
 
 ## Threat Model Summary
 

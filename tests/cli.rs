@@ -354,6 +354,58 @@ fn peer_token_redeem_and_import_cert_flow() {
         .assert()
         .success()
         .stdout(predicate::str::contains("already pinned"));
+
+    let run = |data: &std::path::Path, args: &[&str]| {
+        let out = cmd(data)
+            .args(args)
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        String::from_utf8(out).unwrap()
+    };
+    let b_id = run(&a_data, &["peer", "certs"])
+        .split('\t')
+        .next()
+        .unwrap()
+        .to_string();
+    let trusted = || {
+        let pem = std::fs::read_to_string(a_data.join("certs").join("ca.pem")).unwrap();
+        pem.matches("BEGIN CERTIFICATE").count()
+    };
+    let before = trusted();
+
+    // Only B can reissue B's certificate. A importing it drops the one it replaces.
+    cmd(&a_data)
+        .args(["peer", "reissue", &b_id])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("itself can reissue"));
+    let old_cert = std::fs::read_to_string(&b_cert).unwrap();
+    run(&b_data, &["peer", "reissue", &b_id]);
+    run(
+        &b_data,
+        &["peer", "export-cert", "--out", b_cert.to_str().unwrap()],
+    );
+    assert_ne!(old_cert, std::fs::read_to_string(&b_cert).unwrap());
+    run(
+        &a_data,
+        &["peer", "import-cert", "--file", b_cert.to_str().unwrap()],
+    );
+    assert_eq!(trusted(), before);
+
+    // Retiring B revokes it and unpins its certificate; a second time still finds the
+    // revoked authorization, but an unknown peer is an error.
+    let retired = run(&a_data, &["peer", "retire", &b_id]);
+    assert!(retired.contains("revoked from 1 dataset(s)"), "{retired}");
+    assert_eq!(trusted(), before - 1);
+    assert!(run(&a_data, &["peer", "list"]).contains("revoked"));
+    cmd(&a_data)
+        .args(["peer", "retire", "nobody"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("not found"));
 }
 
 #[test]

@@ -278,12 +278,12 @@ See [ROADMAP.md](docs/ROADMAP.md) for details.
 | Area | Tested | How | Not tested |
 |---|---|---|---|
 | Storage, conflicts, order of changes | **Well** | Rust tests with real SQLite files | Very long histories |
-| Certificates, invitations, permissions | **Well** | Rust tests with real TLS 1.3 between two nodes, including changed and expired tokens | An independent security review |
+| Certificates, invitations, permissions | **Well** | Rust tests with real TLS 1.3 between two nodes, including changed and expired tokens, retired peers and replaced certificates | An independent security review |
 | Sync between devices | **Partly** | Two nodes on one machine | Many devices, weak networks, days without a connection |
 | Python package | **Partly** | 5 tests | No known gap |
 | Finding devices (mDNS) | **No** | No test | A real network |
 
-Last checked: 2026-12-23.
+Last checked: 2026-12-28.
 
 ## Architecture Overview
 

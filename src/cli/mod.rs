@@ -191,9 +191,9 @@ pub enum PeerAction {
     Show { peer_id: String },
     /// Revoke a peer
     Revoke { peer_id: String },
-    /// Retire a peer (for GC)
+    /// Forget a peer for good: revoke it everywhere and stop trusting its certificate
     Retire { peer_id: String },
-    /// Reissue peer certificate
+    /// Replace this node's own certificate and key (run it on the node itself)
     Reissue { peer_id: String },
 }
 
@@ -865,8 +865,7 @@ async fn cmd_peer(config: &SyncFleetConfig, args: PeerArgs) -> Result<()> {
             let cert_der = tls::enrollment::issuer_cert_der(&token)?;
             let fp = tls::cert::fingerprint(&cert_der);
             let ca_path = config.ca_cert_path(&config.node.data_dir);
-            tls::store::add_cert(&ca_path, &cert_der)?;
-            storage::peers::pin_certificate(storage.pool(), &issuer, &fp).await?;
+            trust_certificate(config, &storage, &issuer, &cert_der).await?;
 
             println!("Redeemed enrollment token:");
             println!("  Issuer:    {issuer}");
@@ -905,8 +904,7 @@ async fn cmd_peer(config: &SyncFleetConfig, args: PeerArgs) -> Result<()> {
             };
             let fp = tls::cert::fingerprint(&der);
             let ca_path = config.ca_cert_path(&config.node.data_dir);
-            let added = tls::store::add_cert(&ca_path, &der)?;
-            storage::peers::pin_certificate(storage.pool(), &peer_id, &fp).await?;
+            let added = trust_certificate(config, &storage, &peer_id, &der).await?;
 
             println!("Imported certificate for peer '{peer_id}' ({fp})");
             println!(
@@ -984,20 +982,107 @@ async fn cmd_peer(config: &SyncFleetConfig, args: PeerArgs) -> Result<()> {
             );
             Ok(())
         }
-        PeerAction::Retire { peer_id } => {
-            println!("Retire is not implemented yet for peer '{}'.", peer_id);
-            Ok(())
-        }
-        PeerAction::Reissue { peer_id } => {
-            println!(
-                "Certificate reissue is not implemented yet for peer '{}'.",
-                peer_id
-            );
-            Ok(())
-        }
+        PeerAction::Retire { peer_id } => retire_peer(config, &storage, &peer_id).await,
+        PeerAction::Reissue { peer_id } => reissue_certificate(config, &peer_id),
     };
     storage.close().await;
     result
+}
+
+/// Pin `der` as the certificate of `peer_id`, dropping the one it replaces.
+/// Returns false when it was already in the trust store.
+async fn trust_certificate(
+    config: &SyncFleetConfig,
+    storage: &Storage,
+    peer_id: &str,
+    der: &[u8],
+) -> Result<bool> {
+    let ca_path = config.ca_cert_path(&config.node.data_dir);
+    let fingerprint = tls::cert::fingerprint(der);
+    let added = tls::store::add_cert(&ca_path, der)?;
+    for old in storage::peers::list_peer_certificates(storage.pool()).await? {
+        if old.peer_id == peer_id && old.fingerprint != fingerprint {
+            tls::store::remove_cert(&ca_path, &old.fingerprint)?;
+        }
+    }
+    storage::peers::pin_certificate(storage.pool(), peer_id, &fingerprint).await?;
+    Ok(added)
+}
+
+/// Forget a peer for good: revoke it from every dataset, so that compaction stops waiting
+/// for it, and stop trusting its certificate. Its checkpoints stay, because operations it
+/// wrote can still arrive through other peers.
+async fn retire_peer(config: &SyncFleetConfig, storage: &Storage, peer_id: &str) -> Result<()> {
+    let authorizations: Vec<_> = storage::peers::list_peers(storage.pool())
+        .await?
+        .into_iter()
+        .filter(|p| p.peer_id == peer_id)
+        .collect();
+    let certificate = storage::peers::list_peer_certificates(storage.pool())
+        .await?
+        .into_iter()
+        .find(|c| c.peer_id == peer_id);
+    if authorizations.is_empty() && certificate.is_none() {
+        return Err(SyncFleetError::NotFound(format!(
+            "Peer '{peer_id}' not found"
+        )));
+    }
+
+    let active: Vec<_> = authorizations
+        .iter()
+        .filter(|p| p.revoked_at.is_none())
+        .collect();
+    for p in &active {
+        storage::peers::revoke_peer(storage.pool(), peer_id, &p.dataset_id).await?;
+    }
+    if let Some(cert) = &certificate {
+        let ca_path = config.ca_cert_path(&config.node.data_dir);
+        tls::store::remove_cert(&ca_path, &cert.fingerprint)?;
+        storage::peers::remove_peer_certificate(storage.pool(), peer_id).await?;
+    }
+    println!(
+        "Retired peer '{peer_id}': revoked from {} dataset(s), {}.",
+        active.len(),
+        if certificate.is_some() {
+            "certificate no longer trusted"
+        } else {
+            "no certificate was pinned"
+        }
+    );
+    println!("A running daemon keeps trusting the certificate until it is restarted.");
+    Ok(())
+}
+
+/// Give this node a new certificate and key. Only the node itself can, since only it may
+/// hold the key; for any other peer this explains what to run where.
+fn reissue_certificate(config: &SyncFleetConfig, peer_id: &str) -> Result<()> {
+    let data_dir = &config.node.data_dir;
+    let identity = NodeIdentity::load(data_dir)?;
+    if peer_id != identity.node_id && peer_id != config.node.node_name {
+        return Err(SyncFleetError::InvalidArgument(format!(
+            "only '{peer_id}' itself can reissue its certificate: run `syncfleet peer reissue \
+             {peer_id}` there, export it with `syncfleet peer export-cert`, and import it here \
+             with `syncfleet peer import-cert`"
+        )));
+    }
+
+    let cert_path = config.tls_cert_path(data_dir);
+    let key_path = config.tls_key_path(data_dir);
+    for path in [&cert_path, &key_path] {
+        if path.exists() {
+            let mut old = path.clone().into_os_string();
+            old.push(".old");
+            std::fs::rename(path, old)?;
+        }
+    }
+    let cert = ensure_node_cert(config, data_dir, &config.node.node_name)?;
+    println!("Reissued certificate for this node ({}).", cert.fingerprint);
+    println!("  Previous certificate and key kept beside it as *.old");
+    println!("  Restart the daemon to use it, then send it to every peer:");
+    println!("    here:  syncfleet peer export-cert --out mycert.pem");
+    println!("    there: syncfleet peer import-cert --file mycert.pem");
+    println!("  Peers refuse this node until they import it.");
+    Ok(())
 }
 
 async fn cmd_sync(config: &SyncFleetConfig, args: SyncArgs) -> Result<()> {
