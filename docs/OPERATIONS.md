@@ -196,7 +196,7 @@ syncfleet peer show <peer-id>
 # Revoke peer
 syncfleet peer revoke <peer-id>
 
-# Retire peer (for GC)
+# Forget a peer for good: revoke it everywhere and stop trusting its certificate
 syncfleet peer retire <peer-id>
 ```
 
@@ -346,7 +346,7 @@ find /backup/syncfleet -type d -mtime +30 -exec rm -rf {} \;
 
 #### Scenario 4: Peer Compromise
 1. `syncfleet peer revoke <compromised-peer-id>`
-2. Rotate node keys: `syncfleet key rotate`
+2. Replace the node's certificate and key: `syncfleet peer reissue <own-node-id>`
 3. Re-enroll legitimate peers
 4. Audit replicated data for unauthorized changes
 
@@ -368,11 +368,13 @@ chmod 644 ca.pem node.pem
 
 ### Rotation
 ```bash
-# Rotate node identity (generates new keys, preserves old for verification)
-syncfleet key rotate
+# Replace this node's certificate and key. Run it on the node itself; the old
+# pair is kept beside the new one as *.old
+syncfleet peer reissue <own-node-id>
+syncfleet peer export-cert --out mycert.pem
 
-# Rotate peer certificate (admin on peer node)
-syncfleet peer reissue <peer-id>
+# On every peer: trust the new certificate instead of the old one
+syncfleet peer import-cert --file mycert.pem
 ```
 
 ## Troubleshooting

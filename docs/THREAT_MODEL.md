@@ -175,7 +175,7 @@ T4: Cause silent data corruption
 
 ## Incident Response
 
-1. **Key compromise**: `syncfleet key rotate`, re-enroll peers
-2. **Peer compromise**: `syncfleet peer revoke`, audit replicated data
+1. **Key compromise**: `syncfleet peer reissue <own-node-id>`, import the new certificate on every peer
+2. **Peer compromise**: `syncfleet peer retire`, audit replicated data
 3. **Token leak**: Invalidate token, rotate if used
 4. **Data breach**: Assess dataset sensitivity, notify stakeholders
