@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
+### Added
+- `merge_fields` conflict policy: concurrent updates are merged field by field, and
+  overlapping fields resolve the same way on every node.
+- The background daemon can be stopped and restarted.
+
+### Security
+- Upgraded sqlx to 0.8.6 and ed25519-dalek and x25519-dalek to 3.x for published advisories.
+
 ### Fixed
 - `peer retire` and `peer reissue` printed "not implemented yet" and reported success. `retire`
   now revokes the peer from every dataset and stops trusting its certificate. `reissue` gives
