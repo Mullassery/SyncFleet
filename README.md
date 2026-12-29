@@ -263,8 +263,8 @@ than failing silently.
 - Python wrapper + PyPI packaging
 
 Not implemented yet: full multi-writer CRDT support (`cr-sqlite`), mDNS
-interface binding, daemon process control (`stop`/`restart`), and automatic
-schema migration. Conflict policies (`remote_wins`, `local_wins`,
+interface binding, and automatic schema migration. `daemon stop` and `restart`
+work on Unix only. Conflict policies (`remote_wins`, `local_wins`,
 `last_write_wins`, `merge_fields`) are implemented.
 
 See [ROADMAP.md](docs/ROADMAP.md) for details.
@@ -380,7 +380,7 @@ SyncFleet is one of six complementary, composable tools in the Mullassery **robo
 | [PyRoboSimulator](../PyRoboSimulator) | Simulation | World simulator for autonomous systems, with a FastAPI backend. |
 | [PyRoboFrames](../PyRoboFrames) | Learning data | Rust-backed ML dataloader for robot-learning datasets (native LeRobot format, Apple Silicon hardware video decode). |
 | [PyRoboReplay](../PyRoboReplay) | Mission forensics | Forensic-debugging and causal-analysis engine for autonomous robot mission replay. |
-| [SyncFleet](../SyncFleet) | Fleet coordination | **This project** — Rust + SQLite, peer-to-peer state sync for robotics fleets — mutual-TLS 1.3, version-vector replication, mDNS discovery; conflict resolution on the roadmap. |
+| [SyncFleet](../SyncFleet) | Fleet coordination | **This project** — Rust + SQLite, peer-to-peer state sync for robotics fleets — mutual-TLS 1.3, version-vector replication, mDNS discovery, and configurable conflict policies. |
 
 Each works standalone, but they're complementary by design. The planned outbox/CDC bridge to PyTerrainMap (detailed above) will allow terrain state to sync across fleets without a central database.
 
